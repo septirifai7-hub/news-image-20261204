@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""One-page editorial summary of Friday 4 December 2026 world news.
+"""One-page editorial summary of the full Friday 4 December 2026.
 
 Lead: Kim Jong Un returned home at dawn on Friday after his first state
 visit to China, saying ties had advanced to a "new higher stage"
-(Reuters/KCNA). Supporting cards, all first reported on 4 December in
-Asia-Pacific time zones: Syria's navy chief and three officers killed at
-a Saudi base, with officials blaming a Houthi strike (BBC/Reuters/AP);
-bitcoin below $52,000 at a two-year low after a US AI/quantum encryption
-warning (AP); India's parliament clearing Modi's overhaul raising the
-lower house from 543 to nearly 850 seats (Reuters); Ethiopia's lawmakers
-paving the way for PM Abiy Ahmed to become president (BBC/Reuters).
-Ticker: Israel's coalition race hinging on two ultra-Orthodox rabbis in
-their 90s (AP); China proposing rules to curb human-robot romance (BBC).
+(Reuters/KCNA). Cards span the whole day, not only Asia-Pacific morning:
+Syria's navy chief and three officers killed at a Saudi base
+(BBC/Reuters/AP); bitcoin below $52,000 at a two-year low after a US
+AI/quantum encryption warning (AP); later Friday, an explosion at
+Russia's Sarov nuclear-weapons research centre killed five, with
+officials saying no radiation leaked (AP/Reuters); and the Board of
+Peace head told AP an international stabilisation force should enter
+Gaza within 30 to 60 days. Ticker keeps the morning breadth: India's
+parliament clearing Modi's overhaul, 543 to nearly 850 seats (Reuters);
+Ethiopia paving the way for an Abiy presidency (BBC/Reuters); Israel's
+coalition race (AP); China curbing robot romance (BBC).
 Deterministic, offline, PIL only. Writes entry.png to
 MAKEFUN_OUTPUT_DIR when set, otherwise the current directory.
 """
@@ -250,6 +252,30 @@ def icon_ballot(d, cx, cy):
            fill=INK, width=6)
 
 
+def icon_atom(d, cx, cy):
+    # Sarov: atom orbits around a nucleus, no radiation leak reported.
+    for ang in (0, 60, 120):
+        pts = []
+        for i in range(37):
+            t = i * math.pi / 18
+            ex, ey = 52 * math.cos(t), 20 * math.sin(t)
+            a = math.radians(ang)
+            pts.append((cx + ex * math.cos(a) - ey * math.sin(a),
+                        cy + ex * math.sin(a) + ey * math.cos(a)))
+        d.line(pts, fill=(38, 92, 168), width=4)
+    d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=RED)
+
+
+def icon_shield(d, cx, cy):
+    # Gaza stabilisation force: shield with a dove-white chevron.
+    d.polygon([(cx - 38, cy - 46), (cx + 38, cy - 46), (cx + 38, cy + 6),
+               (cx, cy + 52), (cx - 38, cy + 6)], fill=(38, 92, 168))
+    d.polygon([(cx - 38, cy - 46), (cx + 38, cy - 46), (cx + 38, cy - 28),
+               (cx - 38, cy - 28)], fill=(248, 246, 238))
+    d.line([(cx - 20, cy + 2), (cx, cy + 22), (cx + 20, cy + 2)],
+           fill=(248, 246, 238), width=8)
+
+
 def build():
     img = Image.new("RGBA", (W, H), PAPER + (255,))
     d = ImageDraw.Draw(img)
@@ -304,20 +330,21 @@ def build():
     text(d, (66, 672), "TIANJIN \u2192 HOME · DAWN, FRIDAY", font(20),
          (248, 246, 238))
 
-    # Four supporting stories
+    # Four supporting stories: two from the Asia morning, two that
+    # only emerged later on Friday in Europe / the Middle East.
     cards = [
-        ("MIDDLE EAST",
+        ("MIDDLE EAST · BBC/AP",
          "Syria navy chief, 3 officers killed at Saudi base",
          RED, icon_anchor),
-        ("MARKETS",
+        ("MARKETS · AP",
          "Bitcoin below $52,000: two-year low",
          (224, 110, 24), icon_bitcoin),
-        ("INDIA",
-         "Modi overhaul clears: 543 to ~850 seats",
-         (196, 120, 60), icon_parliament),
-        ("AFRICA",
-         "Ethiopia paves way for Abiy presidency",
-         (46, 120, 70), icon_ballot),
+        ("RUSSIA · AP/REUTERS",
+         "Sarov nuclear centre blast kills 5; no radiation leak",
+         BLUE, icon_atom),
+        ("GAZA · AP",
+         "Intl force to enter Gaza in 30-60 days",
+         (46, 120, 70), icon_shield),
     ]
     cw = (W - 72 - 3 * 16) // 4
     for i, (kicker, head, accent, icon) in enumerate(cards):
@@ -326,10 +353,14 @@ def build():
         card(d, box, kicker, head, accent)
         icon(d, x0 + cw // 2, 918)
 
-    text(d, (36, 980),
-         "Also today: Israel coalition hinges on two rabbis in their 90s "
-         "\u00b7 China curbs robot romance",
-         font(21, bold=False), (70, 72, 82))
+    text(d, (36, 974),
+         "Also Friday: India 543\u2192~850 seats \u00b7 Ethiopia opens Abiy "
+         "presidency \u00b7 Israel coalition race",
+         font(20, bold=False), (70, 72, 82))
+    text(d, (36, 1000),
+         "China curbs robot romance (BBC) \u00b7 Sources on cards; "
+         "full day, Friday 4 December 2026",
+         font(20, bold=False), (70, 72, 82))
     return img.convert("RGB")
 
 
